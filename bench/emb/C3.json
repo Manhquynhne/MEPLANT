@@ -1,0 +1,12 @@
+{
+  "id": "C3",
+  "name": "SigLIP ViT-B/16",
+  "checkpoint": "google/siglip-base-patch16-224",
+  "dim": 768,
+  "params_M": 92.9,
+  "resolution": 224,
+  "tta": "none",
+  "images_per_s": 276.6,
+  "gpu": "Tesla T4",
+  "manifest_hash": "4983bb954c572b66d60b3a5c3f7562fd"
+}

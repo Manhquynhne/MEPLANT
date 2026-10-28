@@ -1,0 +1,12 @@
+{
+  "id": "B3a",
+  "name": "DINOv3 ViT-B/16",
+  "checkpoint": "facebook/dinov3-vitb16-pretrain-lvd1689m",
+  "dim": 768,
+  "params_M": 85.7,
+  "resolution": 224,
+  "tta": "none",
+  "images_per_s": 213.0,
+  "gpu": "Tesla T4",
+  "manifest_hash": "4983bb954c572b66d60b3a5c3f7562fd"
+}

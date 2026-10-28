@@ -1,0 +1,10 @@
+{
+  "python": "3.12.13",
+  "torch": "2.10.0+cu128",
+  "transformers": "5.18.0",
+  "scikit-learn": "1.6.1",
+  "numpy": "2.0.2",
+  "gpu": "Tesla T4",
+  "open_clip": "3.3.0",
+  "timm": "1.0.30"
+}

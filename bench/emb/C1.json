@@ -1,0 +1,12 @@
+{
+  "id": "C1",
+  "name": "DINOv2 ViT-L/14",
+  "checkpoint": "facebook/dinov2-large",
+  "dim": 1024,
+  "params_M": 304.4,
+  "resolution": 224,
+  "tta": "none",
+  "images_per_s": 75.9,
+  "gpu": "Tesla T4",
+  "manifest_hash": "4983bb954c572b66d60b3a5c3f7562fd"
+}

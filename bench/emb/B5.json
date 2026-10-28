@@ -1,0 +1,12 @@
+{
+  "id": "B5",
+  "name": "BioCLIP 2 ViT-L/14",
+  "checkpoint": "hf-hub:imageomics/bioclip-2",
+  "dim": 768,
+  "params_M": 304.0,
+  "resolution": 224,
+  "tta": "none",
+  "images_per_s": 63.1,
+  "gpu": "Tesla T4",
+  "manifest_hash": "4983bb954c572b66d60b3a5c3f7562fd"
+}

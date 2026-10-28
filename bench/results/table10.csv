@@ -1,0 +1,5 @@
+﻿ID,Total errors,Three most confused pairs (S_ij),Jaccard top-10 with B5,Top-10 pairs within Lamiaceae
+B1,790,náng – trinh nữ hoàng cung (0.042); cỏ tranh – sả (0.028); kim ngân – mơ tam thể (0.022),0.33,?
+B4,571,náng – trinh nữ hoàng cung (0.034); cỏ tranh – sả (0.028); kim ngân – mơ tam thể (0.027),0.25,?
+B5,331,cỏ tranh – sả (0.024); náng – trinh nữ hoàng cung (0.023); hoắc hương – râu mèo (0.018),1.00,?
+C3,1872,mỏ quạ – phèn đen (0.046); cúc hoa – ngải cứu (0.040); ích mẫu – ngải cứu (0.038),0.11,?

@@ -1,0 +1,12 @@
+{
+  "id": "B4",
+  "name": "PlantCLEF 2024 ViT-B/14",
+  "checkpoint": "vit_base_patch14_reg4_dinov2_lvd142m_pc24_onlyclassifier_then_all",
+  "dim": 768,
+  "params_M": 86.6,
+  "resolution": 224,
+  "tta": "none",
+  "images_per_s": 216.5,
+  "gpu": "Tesla T4",
+  "manifest_hash": "4983bb954c572b66d60b3a5c3f7562fd"
+}

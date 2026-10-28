@@ -1,0 +1,12 @@
+{
+  "id": "B3b",
+  "name": "DINOv3 ConvNeXt-B",
+  "checkpoint": "facebook/dinov3-convnext-base-pretrain-lvd1689m",
+  "dim": 1024,
+  "params_M": 87.6,
+  "resolution": 224,
+  "tta": "none",
+  "images_per_s": 198.2,
+  "gpu": "Tesla T4",
+  "manifest_hash": "4983bb954c572b66d60b3a5c3f7562fd"
+}

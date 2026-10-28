@@ -1,0 +1,12 @@
+{
+  "id": "B2",
+  "name": "DINOv2 ViT-B/14 + registers",
+  "checkpoint": "facebook/dinov2-with-registers-base",
+  "dim": 768,
+  "params_M": 86.6,
+  "resolution": 224,
+  "tta": "none",
+  "images_per_s": 214.5,
+  "gpu": "Tesla T4",
+  "manifest_hash": "4983bb954c572b66d60b3a5c3f7562fd"
+}
