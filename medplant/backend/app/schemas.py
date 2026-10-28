@@ -1,0 +1,184 @@
+from datetime import datetime, timezone
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
+
+
+def _as_utc(d: datetime | None):
+    # SQLite không lưu múi giờ -> giờ đọc ra là UTC "trần", gắn lại UTC để trình duyệt đổi đúng sang giờ VN
+    if d is not None and d.tzinfo is None:
+        return d.replace(tzinfo=timezone.utc)
+    return d
+
+
+UTCDateTime = Annotated[datetime, AfterValidator(_as_utc)]
+
+
+class ORM(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ---------- Auth ----------
+class RegisterIn(BaseModel):
+    username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.]+$")
+    email: EmailStr
+    password: str = Field(min_length=6, max_length=100)
+
+
+class LoginIn(BaseModel):
+    username: str  # username hoặc email
+    password: str
+
+
+class UserOut(ORM):
+    id: int
+    username: str
+    email: str
+    role: str
+    status: str
+    created_at: datetime
+
+
+class TokenOut(BaseModel):
+    token: str
+    user: UserOut
+
+
+class ForgotIn(BaseModel):
+    email: EmailStr
+
+
+class ResetIn(BaseModel):
+    token: str
+    password: str = Field(min_length=6, max_length=100)
+
+
+# ---------- Species ----------
+class SpeciesImageOut(ORM):
+    id: int
+    file_path: str
+    plant_part: str
+
+
+class SpeciesBase(BaseModel):
+    scientific_name: str = Field(min_length=2, max_length=150)
+    common_name: str = ""
+    other_names: str = ""
+    family: str = ""
+    description: str = ""
+    features: str = ""
+    used_parts: str = ""
+    uses: str = ""
+    toxicity: str = ""
+    lookalikes: str = ""
+    extra_info: str = ""
+
+
+class SpeciesIn(SpeciesBase):
+    id: str | None = Field(None, pattern=r"^[a-z0-9_]+$", max_length=80)
+
+
+class SpeciesOut(SpeciesBase, ORM):
+    id: str
+    is_active: bool
+    images: list[SpeciesImageOut] = []
+
+
+class SpeciesBrief(ORM):
+    id: str
+    scientific_name: str
+    common_name: str
+    family: str
+    is_active: bool = True
+    images: list[SpeciesImageOut] = []
+
+
+# ---------- Images ----------
+class ImageOut(ORM):
+    id: str
+    species_id: str
+    user_id: int
+    crop_box: dict | None
+    plant_part: str
+    source: str
+    latitude: float | None
+    longitude: float | None
+    gps_accuracy: float | None
+    device: str
+    width: int
+    height: int
+    captured_at: datetime | None
+    uploaded_at: datetime
+    status: str
+    reviewed_at: datetime | None
+    reject_reason: str
+    note: str
+
+
+class ImageUpdate(BaseModel):
+    species_id: str | None = None
+    plant_part: str | None = None
+    note: str | None = None
+
+
+class QualityOut(BaseModel):
+    width: int
+    height: int
+    sharpness: float
+    brightness: float
+    errors: list[str]
+    warnings: list[str]
+    duplicate_of: str | None = None
+
+
+# ---------- Recognition ----------
+class Candidate(BaseModel):
+    species_id: str
+    scientific_name: str
+    common_name: str
+    confidence: float
+    image: str | None = None
+
+
+class RecognitionOut(BaseModel):
+    id: int
+    is_unknown: bool
+    message: str
+    best: SpeciesOut | None
+    candidates: list[Candidate]
+    model_version: str
+    warnings: list[str] = []
+
+
+class FeedbackIn(BaseModel):
+    correct: bool
+    corrected_species: str | None = None
+    plant_part: str = "whole"
+    contribute: bool = True  # có gửi ảnh vào bộ nhớ phụ không
+
+
+class RecognitionHistory(ORM):
+    id: int
+    predicted_species: str | None
+    confidence: float
+    is_unknown: bool
+    top_k: list
+    user_feedback: str | None
+    corrected_species: str | None
+    created_at: datetime
+
+
+class ProposalIn(BaseModel):
+    scientific_name: str = Field(min_length=2, max_length=150)
+    common_name: str = ""
+    note: str = ""
+
+
+class ProposalOut(ProposalIn, ORM):
+    id: int
+    user_id: int
+    status: str
+    created_at: datetime
+
+
+PLANT_PARTS = {"leaf", "flower", "fruit", "stem", "root", "whole"}

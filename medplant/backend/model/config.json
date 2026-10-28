@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "backbone": "hf-hub:imageomics/bioclip-2",
+  "checkpoint_type": "linear_head",
+  "checkpoint": "classifier.pt",
+  "labels": "labels.json",
+  "normalize_features": true,
+  "temperature": 1.0,
+  "device": "auto"
+}
