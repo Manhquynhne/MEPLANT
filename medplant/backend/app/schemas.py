@@ -36,7 +36,7 @@ class UserOut(ORM):
     email: str
     role: str
     status: str
-    created_at: datetime
+    created_at: UTCDateTime
 
 
 class TokenOut(BaseModel):
@@ -107,10 +107,10 @@ class ImageOut(ORM):
     device: str
     width: int
     height: int
-    captured_at: datetime | None
-    uploaded_at: datetime
+    captured_at: UTCDateTime | None
+    uploaded_at: UTCDateTime
     status: str
-    reviewed_at: datetime | None
+    reviewed_at: UTCDateTime | None
     reject_reason: str
     note: str
 
@@ -165,7 +165,7 @@ class RecognitionHistory(ORM):
     top_k: list
     user_feedback: str | None
     corrected_species: str | None
-    created_at: datetime
+    created_at: UTCDateTime
 
 
 class ProposalIn(BaseModel):
@@ -178,7 +178,7 @@ class ProposalOut(ProposalIn, ORM):
     id: int
     user_id: int
     status: str
-    created_at: datetime
+    created_at: UTCDateTime
 
 
 PLANT_PARTS = {"leaf", "flower", "fruit", "stem", "root", "whole"}
