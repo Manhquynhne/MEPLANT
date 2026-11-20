@@ -20,7 +20,8 @@ export async function fetchServerInfo() {
   return r.json();
 }
 
-export const getLocalInfo = () => get("info", store).catch(() => null);
+// idb-keyval trả undefined khi chưa có -> đổi thành null, nếu không OfflineModelCard tưởng "đang tải" và ẩn mãi
+export const getLocalInfo = () => get("info", store).then((v) => v ?? null).catch(() => null);
 
 /** Tải model về máy. onProgress(tỉ lệ 0..1, số byte đã tải) */
 export async function downloadModel(info, onProgress) {
@@ -79,6 +80,43 @@ const loadImage = (url) => new Promise((resolve, reject) => {
   img.src = url;
 });
 
+// Ngưỡng hiển thị — giống backend (model/config.json); meta.json của server có thể ghi đè
+const DEFAULT_TAU = 0.51;
+const DEFAULT_TAU_HIGH = 0.75;
+const MESSAGES = {
+  unknown: "Không xác định được loài. Hãy chụp lại rõ hơn hoặc loài này chưa có trong hệ thống.",
+  uncertain: "Chưa chắc chắn — hãy đối chiếu ảnh mẫu và đặc điểm của các loài gợi ý.",
+  high: "Độ tin cậy cao",
+};
+
+/**
+ * Vùng crop -> cạnh ngắn = S -> cắt giữa S×S (giống Resize + CenterCrop của BioCLIP 2 lúc train).
+ * Thu nhỏ từng bước 1/2 để giảm răng cưa (drawImage một bước khi thu nhỏ nhiều lần sẽ mất chi tiết,
+ * khác với resize bicubic của PIL lúc train).
+ */
+function cropResize(img, a, S) {
+  const side = Math.min(a.width, a.height);
+  let sx = a.x + (a.width - side) / 2, sy = a.y + (a.height - side) / 2;
+  let src = img, size = side;
+  while (size / 2 >= S) {
+    const half = Math.round(size / 2);
+    const t = document.createElement("canvas");
+    t.width = t.height = half;
+    const tc = t.getContext("2d");
+    tc.imageSmoothingEnabled = true;
+    tc.imageSmoothingQuality = "high";
+    tc.drawImage(src, sx, sy, size, size, 0, 0, half, half);
+    src = t; sx = 0; sy = 0; size = half;
+  }
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, sx, sy, size, size, 0, 0, S, S);
+  return ctx.getImageData(0, 0, S, S).data;
+}
+
 /**
  * Nhận diện ngay trên máy. area = vùng crop {x,y,width,height} theo pixel ảnh gốc.
  * Trả về object cùng dạng kết quả của server để trang Nhận diện hiển thị như nhau.
@@ -88,19 +126,10 @@ export async function recognizeOffline(imageUrl, area) {
   if (!info) throw new Error("Chưa tải model nhận diện offline");
   const img = await loadImage(imageUrl);
   const S = info.image_size || 224;
-  const a = area || (() => {
-    const s = Math.min(img.naturalWidth, img.naturalHeight);
-    return { x: (img.naturalWidth - s) / 2, y: (img.naturalHeight - s) / 2, width: s, height: s };
-  })();
+  const a = area || { x: 0, y: 0, width: img.naturalWidth, height: img.naturalHeight };
 
-  // Tiền xử lý giống lúc train: crop -> resize S×S -> chuẩn hóa theo mean/std -> [1,3,S,S]
-  const c = document.createElement("canvas");
-  c.width = c.height = S;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, a.x, a.y, a.width, a.height, 0, 0, S, S);
-  const d = ctx.getImageData(0, 0, S, S).data;
+  // Tiền xử lý giống lúc train: crop -> cạnh ngắn S -> cắt giữa S×S -> chuẩn hóa mean/std -> [1,3,S,S]
+  const d = cropResize(img, a, S);
   const plane = S * S;
   const x = new Float32Array(3 * plane);
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
@@ -124,13 +153,17 @@ export async function recognizeOffline(imageUrl, area) {
     return { species_id: id, scientific_name: s.scientific_name, common_name: s.common_name,
              confidence: Math.round(p * 10000) / 10000, image: s.images?.[0]?.file_path || null };
   });
-  const isUnknown = !candidates.length || candidates[0].confidence < (info.threshold ?? 0.6);
+  const tau = info.threshold ?? DEFAULT_TAU;
+  const tauHigh = info.threshold_high ?? DEFAULT_TAU_HIGH;
+  const p1 = candidates[0]?.confidence ?? 0;
+  const level = !candidates.length || p1 < tau ? "unknown" : p1 >= tauHigh ? "high" : "uncertain";
+  const isUnknown = level === "unknown";
   let best = null;
   if (!isUnknown) best = await loadSpeciesDetail(candidates[0].species_id).catch(() => byId.get(candidates[0].species_id));
 
   return {
     id: null, offline: true, is_unknown: isUnknown, best, candidates, warnings: [],
-    message: isUnknown ? "Không xác định được loài. Hãy chụp lại rõ hơn hoặc loài này chưa có trong hệ thống." : "Nhận diện thành công",
+    level, threshold: tau, threshold_high: tauHigh, message: MESSAGES[level],
     model_version: `${info.version} (trên máy)`,
   };
 }

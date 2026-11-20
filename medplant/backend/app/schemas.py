@@ -148,13 +148,35 @@ class RecognitionOut(BaseModel):
     candidates: list[Candidate]
     model_version: str
     warnings: list[str] = []
+    level: str = "high"       # unknown | uncertain | high
+    threshold: float = 0.51
+    threshold_high: float = 0.75
+    saved: bool = False       # đã lưu vào lịch sử chưa
+
+
+class RecognitionDetail(RecognitionOut):
+    """Một lượt nhận diện trong lịch sử, để xem lại."""
+    image_data: str | None = None          # ảnh vùng crop (data URL), None nếu không còn ảnh
+    created_at: UTCDateTime
+    user_feedback: str | None = None       # CORRECT / WRONG
+    corrected_species: str | None = None
+    feedback_text: str | None = None
+
+
+class DeleteIdsIn(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=500)
 
 
 class FeedbackIn(BaseModel):
     correct: bool
     corrected_species: str | None = None
     plant_part: str = "whole"
-    contribute: bool = True  # có gửi ảnh vào bộ nhớ phụ không
+    contribute: bool = False  # có gửi ảnh vào hàng chờ duyệt không (giao diện tự tích sẵn khi báo "Sai")
+
+
+class ContributeIn(BaseModel):
+    species_id: str
+    plant_part: str = "whole"
 
 
 class RecognitionHistory(ORM):

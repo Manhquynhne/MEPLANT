@@ -80,7 +80,9 @@ def offline_model_info():
         "url": f"/files/model/{meta['file']}?v={meta['version']}-{int(f.stat().st_mtime)}",
         "labels": meta["labels"], "mean": meta["mean"], "std": meta["std"],
         "image_size": meta.get("image_size", 224),
-        "threshold": config.CONFIDENCE_THRESHOLD, "top_k": config.TOP_K,
+        "threshold": meta.get("threshold", config.CONFIDENCE_THRESHOLD),
+        "threshold_high": meta.get("threshold_high", 0.75),
+        "top_k": meta.get("top_k", config.TOP_K),
     }
 
 
@@ -88,7 +90,9 @@ def offline_model_info():
 def health():
     from .ml.predictor import get_predictor
     p = get_predictor()
-    return {"ok": True, "model": p.version if p else None, "threshold": config.CONFIDENCE_THRESHOLD}
+    return {"ok": True, "model": p.version if p else None,
+            "threshold": getattr(p, "tau", config.CONFIDENCE_THRESHOLD),
+            "threshold_high": getattr(p, "tau_high", None)}
 
 
 # phục vụ giao diện đã build (npm run build) -> chạy 1 server duy nhất khi triển khai

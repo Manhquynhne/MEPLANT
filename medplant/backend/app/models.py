@@ -97,6 +97,7 @@ class Recognition(Base):
     model_version: Mapped[str] = mapped_column(String(50), default="")
     user_feedback: Mapped[str | None] = mapped_column(String(10), nullable=True)  # CORRECT / WRONG
     corrected_species: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    saved: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", index=True)  # người dùng bấm "Lưu"
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 

@@ -3,6 +3,8 @@ import csv
 import io
 import json
 import random
+import threading
+import time
 import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -18,7 +20,7 @@ from sqlalchemy.orm import Session
 from .. import config
 from ..database import get_db
 from ..image_utils import apply_crop, open_image, to_model_input
-from ..ml.predictor import load_predictor
+from ..ml.predictor import get_predictor, load_predictor
 from ..models import Image, ModelVersion, Recognition, Species, SpeciesProposal, User
 from ..schemas import ImageOut, ProposalOut, UserOut
 from ..security import require_admin
@@ -220,7 +222,10 @@ async def activate_model(version: str, db: Session = Depends(get_db)):
     if not m:
         raise HTTPException(404, "Không tìm thấy phiên bản")
     labels = list(db.scalars(select(Species.id).where(Species.is_active.is_(True))))
-    p = await run_in_threadpool(load_predictor, config.resolve_path(m.config_path), config.MODEL_ENABLED, labels)
+    try:
+        p = await run_in_threadpool(load_predictor, config.resolve_path(m.config_path), config.MODEL_ENABLED, labels)
+    except Exception as e:  # model cũ vẫn chạy tiếp
+        raise HTTPException(500, f"Không nạp được model: {e}")
     if p.version == "dummy" and config.MODEL_ENABLED:
         raise HTTPException(500, "Không nạp được model, xem log server")
     for other in db.scalars(select(ModelVersion)):
@@ -291,6 +296,113 @@ async def export_dataset(body: ExportIn, db: Session = Depends(get_db)):
         raise HTTPException(400, "Chưa có ảnh nào được duyệt")
     path = await run_in_threadpool(_build_export, body, rows)
     return FileResponse(path, filename=path.name, media_type="application/zip")
+
+
+# ================= Đánh giá model trên ảnh thật =================
+# Chạy model đang dùng lên mọi ảnh ĐÃ DUYỆT (nhãn Admin = đáp án). Chạy nền vì mỗi ảnh mất ~0,5 s trên CPU.
+_eval_lock = threading.Lock()
+_eval = {"running": False, "done": 0, "total": 0, "started_at": None, "finished_at": None,
+         "result": None, "error": None}
+
+
+class EvaluateIn(BaseModel):
+    max_images: int = Field(5000, ge=1, le=50000)
+    source: Literal["", "camera", "upload", "recognize", "feedback"] = ""   # lọc theo nguồn ảnh (rỗng = tất cả)
+
+
+def _pct(a, b):
+    return round(100 * a / b, 2) if b else None
+
+
+def _run_evaluation(items, names, model_version, tau, tau_high):
+    predictor = get_predictor()
+    rows, per_sp, conf_pairs = [], defaultdict(lambda: [0, 0]), Counter()
+    lv = {"unknown": [0, 0], "uncertain": [0, 0], "high": [0, 0]}      # [số ảnh, số đúng]
+    top1 = top3 = skipped = 0
+    try:
+        for iid, sid, path, box, src in items:
+            try:
+                img = open_image(abs_path(path).read_bytes())
+                preds = predictor.predict(to_model_input(img, box))
+            except Exception:
+                skipped += 1
+                _eval["done"] += 1
+                continue
+            pred, conf = preds[0]
+            ok1 = pred == sid
+            ok3 = sid in [p for p, _ in preds[:3]]
+            level = "unknown" if conf < tau else ("high" if conf >= tau_high else "uncertain")
+            top1 += ok1; top3 += ok3
+            lv[level][0] += 1; lv[level][1] += ok1
+            per_sp[sid][0] += 1; per_sp[sid][1] += ok1
+            if not ok1:
+                conf_pairs[(sid, pred)] += 1
+            rows.append([iid, src, sid, pred, f"{conf:.4f}", int(ok1), int(ok3), level,
+                         preds[1][0] if len(preds) > 1 else "", f"{preds[1][1]:.4f}" if len(preds) > 1 else ""])
+            _eval["done"] += 1
+
+        n = len(rows)
+        answered = lv["uncertain"][0] + lv["high"][0]
+        answered_ok = lv["uncertain"][1] + lv["high"][1]
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["image_id", "source", "true_species", "pred_species", "confidence", "top1_correct",
+                    "top3_correct", "level", "second_species", "second_confidence"])
+        w.writerows(rows)
+        _eval["result"] = {
+            "model_version": model_version, "tau": tau, "tau_high": tau_high,
+            "n": n, "skipped": skipped,
+            "top1": _pct(top1, n), "top3": _pct(top3, n),
+            "answered_pct": _pct(answered, n), "answered_acc": _pct(answered_ok, answered),
+            "levels": [{"level": k, "count": v[0], "pct": _pct(v[0], n), "acc": _pct(v[1], v[0]),
+                        "wrong": v[0] - v[1]} for k, v in lv.items()],
+            "by_species": sorted(
+                [{"species_id": sid, "name": names.get(sid, sid), "n": a, "correct": c, "acc": _pct(c, a)}
+                 for sid, (a, c) in per_sp.items()], key=lambda r: (r["acc"] or 0, -r["n"])),
+            "confusions": [{"actual": a, "actual_name": names.get(a, a), "predicted": p,
+                            "predicted_name": names.get(p, p), "count": k}
+                           for (a, p), k in conf_pairs.most_common(20)],
+            "csv": buf.getvalue(),
+        }
+    except Exception as e:
+        _eval["error"] = str(e)
+    finally:
+        _eval["running"] = False
+        _eval["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+
+@router.post("/evaluate")
+def start_evaluation(body: EvaluateIn, db: Session = Depends(get_db)):
+    predictor = get_predictor()
+    if predictor is None or getattr(predictor, "version", "") == "dummy":
+        raise HTTPException(503, "Model chưa sẵn sàng")
+    with _eval_lock:
+        if _eval["running"]:
+            raise HTTPException(409, "Đang đánh giá, hãy chờ lượt hiện tại xong")
+        stmt = select(Image).where(Image.status == "APPROVED")
+        if body.source:
+            stmt = stmt.where(Image.source == body.source)
+        imgs = db.scalars(stmt.order_by(Image.uploaded_at.desc()).limit(body.max_images)).all()
+        known = set(predictor.labels)
+        items = [(im.id, im.species_id, im.original_path, im.crop_box, im.source) for im in imgs]
+        not_in_model = sum(1 for it in items if it[1] not in known)
+        items = [it for it in items if it[1] in known]  # loài mới chưa có trong model thì không chấm được
+        if not items:
+            raise HTTPException(400, "Chưa có ảnh đã duyệt nào thuộc các loài của model")
+        names = {s.id: (s.common_name or s.scientific_name) for s in db.scalars(select(Species))}
+        _eval.update(running=True, done=0, total=len(items), started_at=datetime.now(timezone.utc).isoformat(),
+                     finished_at=None, result=None, error=None, not_in_model=not_in_model)
+        threading.Thread(target=_run_evaluation, daemon=True,
+                         args=(items, names, predictor.version,
+                               float(getattr(predictor, "tau", config.CONFIDENCE_THRESHOLD)),
+                               float(getattr(predictor, "tau_high", 0.75)))).start()
+    return {"started": True, "total": len(items), "not_in_model": not_in_model}
+
+
+@router.get("/evaluate")
+def evaluation_status():
+    """Tiến độ + kết quả lần đánh giá gần nhất (giữ trong bộ nhớ đến khi server khởi động lại)."""
+    return {k: v for k, v in _eval.items()}
 
 
 @router.post("/cleanup-rejected")

@@ -1,11 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, contributedImageUrl, fmtDate, partLabel, STATUS_LABEL } from "../../api";
 import { Alert, SpeciesSelect, Spinner, useSpecies } from "../../components/common";
 
 const REASONS = ["Ảnh mờ", "Sai loài", "Ảnh trùng", "Không phải cây", "Không thấy rõ đặc điểm", "Khác"];
 const SIZE = 40;
 
-function Detail({ im, onClose }) {
+// "Catharanthus roseus (L.) G. Don (Dừa cạn)"
+function SpeciesName({ sci, vi }) {
+  return (
+    <>
+      <i>{sci}</i>
+      {vi && <> ({vi})</>}
+    </>
+  );
+}
+
+function Detail({ im, sp, onClose }) {
   const [nat, setNat] = useState(null);
   const box = im.crop_box;
   return (
@@ -25,7 +35,7 @@ function Detail({ im, onClose }) {
         <table className="table meta">
           <tbody>
             <tr><th>Mã ảnh</th><td>{im.id}</td></tr>
-            <tr><th>Loài</th><td><i>{im.species_name}</i></td></tr>
+            <tr><th>Loài</th><td><SpeciesName sci={im.species_name} vi={sp?.common_name} /></td></tr>
             <tr><th>Bộ phận</th><td>{partLabel(im.plant_part)}</td></tr>
             <tr><th>Người gửi</th><td>{im.username}</td></tr>
             <tr><th>Nguồn</th><td>{im.source}</td></tr>
@@ -48,6 +58,7 @@ function Detail({ im, onClose }) {
 
 export default function Review() {
   const { species } = useSpecies();
+  const byId = useMemo(() => Object.fromEntries(species.map((s) => [s.id, s])), [species]);
   const [filters, setFilters] = useState({ status: "PENDING", species_id: "", source: "" });
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
@@ -93,7 +104,11 @@ export default function Review() {
         </select>
         <select value={filters.species_id} onChange={setF("species_id")}>
           <option value="">Mọi loài</option>
-          {species.map((s) => <option key={s.id} value={s.id}>{s.scientific_name}</option>)}
+          {species.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.scientific_name}{s.common_name ? ` (${s.common_name})` : ""}
+            </option>
+          ))}
         </select>
         <select value={filters.source} onChange={setF("source")}>
           <option value="">Mọi nguồn</option>
@@ -142,7 +157,8 @@ export default function Review() {
               <div key={im.id} className={`review-card ${sel.has(im.id) ? "on" : ""}`}>
                 <input type="checkbox" checked={sel.has(im.id)} onChange={() => toggle(im.id)} />
                 <img src={contributedImageUrl(im.id)} alt="" loading="lazy" onClick={() => setDetail(im)} />
-                <div className="small"><i>{im.species_name}</i></div>
+                <div className="small"><b>{byId[im.species_id]?.common_name || "—"}</b></div>
+                <div className="muted small"><i>{im.species_name}</i></div>
                 <div className="muted small">{partLabel(im.plant_part)} · {im.username} · {im.source}</div>
                 <span className={`badge ${im.status}`}>{STATUS_LABEL[im.status]}</span>
               </div>
@@ -157,7 +173,7 @@ export default function Review() {
           )}
         </>
       )}
-      {detail && <Detail im={detail} onClose={() => setDetail(null)} />}
+      {detail && <Detail im={detail} sp={byId[detail.species_id]} onClose={() => setDetail(null)} />}
     </>
   );
 }

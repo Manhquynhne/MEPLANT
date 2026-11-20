@@ -11,3 +11,4 @@ numpy>=1.26
 torch>=2.1
 open_clip_torch>=2.24
 # PostgreSQL (nếu dùng): psycopg2-binary==2.9.10
+onnxruntime>=1.18.0

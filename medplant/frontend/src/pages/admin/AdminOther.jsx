@@ -180,6 +180,122 @@ export function Proposals() {
   );
 }
 
+// ================= Đánh giá model trên ảnh thật =================
+const LEVEL_NAME = { unknown: "Không xác định (từ chối)", uncertain: "Chưa chắc chắn", high: "Độ tin cậy cao" };
+const v = (x) => (x == null ? "—" : `${x}%`);
+
+function Evaluate() {
+  const [st, setSt] = useState(null);
+  const [source, setSource] = useState("");
+  const [err, setErr] = useState("");
+
+  const poll = useCallback(() => api("/api/admin/evaluate").then(setSt).catch((e) => setErr(e.message)), []);
+  useEffect(() => { poll(); }, [poll]);
+  useEffect(() => {
+    if (!st?.running) return;
+    const t = setInterval(poll, 2000);
+    return () => clearInterval(t);
+  }, [st?.running, poll]);
+
+  const start = async () => {
+    setErr("");
+    try {
+      const r = await api("/api/admin/evaluate", { method: "POST", body: { source } });
+      if (r.not_in_model) setErr(`${r.not_in_model} ảnh thuộc loài chưa có trong model nên không được chấm.`);
+      poll();
+    } catch (e) { setErr(e.message); }
+  };
+  const downloadCsv = () => {
+    const blob = new Blob(["\ufeff" + st.result.csv], { type: "text/csv;charset=utf-8" }); // BOM để Excel đọc đúng tiếng Việt
+    const a = Object.assign(document.createElement("a"),
+      { href: URL.createObjectURL(blob), download: `danh_gia_anh_that_${st.result.model_version}.csv` });
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  const r = st?.result;
+  const pct = st?.total ? Math.round((st.done / st.total) * 100) : 0;
+  return (
+    <>
+      <h3>📊 Đánh giá model trên ảnh thật</h3>
+      <p className="muted small">
+        Chạy model đang dùng lên mọi ảnh <b>đã duyệt</b> (lấy loài Admin đã duyệt làm đáp án). Model chỉ được train trên ảnh web,
+        nên đây là ảnh model chưa từng thấy. Mất khoảng 0,5 giây/ảnh trên CPU.
+      </p>
+      <Alert type="info" onClose={() => setErr("")}>{err}</Alert>
+      <div className="card inline-form wrap">
+        <label>Nguồn ảnh
+          <select value={source} onChange={(e) => setSource(e.target.value)} disabled={st?.running}>
+            <option value="">Tất cả</option>
+            <option value="camera">Chụp trong app</option>
+            <option value="upload">Tải lên</option>
+            <option value="recognize">Đóng góp sau khi nhận diện</option>
+            <option value="feedback">Từ phản hồi "Sai" khi nhận diện</option>
+          </select>
+        </label>
+        <button className="btn" onClick={start} disabled={st?.running}>
+          {st?.running ? "Đang đánh giá…" : "▶ Bắt đầu đánh giá"}
+        </button>
+      </div>
+
+      {st?.running && (
+        <>
+          <div className="small">Đã chấm {st.done} / {st.total} ảnh</div>
+          <div className="bar"><span style={{ width: `${pct}%` }} /></div>
+          <p className="muted small">Có thể chuyển tab khác, quá trình vẫn chạy trên máy chủ.</p>
+        </>
+      )}
+      {st?.error && <Alert>{`Lỗi khi đánh giá: ${st.error}`}</Alert>}
+
+      {r && !st.running && (
+        <>
+          <p className="muted small">
+            Model <b>{r.model_version}</b> · τ = {r.tau}, τ_high = {r.tau_high} · {r.n} ảnh
+            {r.skipped ? ` (bỏ qua ${r.skipped} ảnh không đọc được)` : ""} · xong lúc {fmtDate(st.finished_at)}
+          </p>
+          <div className="stat-row">
+            <div><b>{v(r.top1)}</b><span>Top-1</span></div>
+            <div><b>{v(r.top3)}</b><span>Top-3</span></div>
+            <div><b>{v(r.answered_pct)}</b><span>Ảnh được trả lời (≥ τ)</span></div>
+            <div><b>{v(r.answered_acc)}</b><span>Đúng trong số được trả lời</span></div>
+          </div>
+
+          <h4>Ba mức tin cậy</h4>
+          <table className="table">
+            <thead><tr><th>Mức</th><th>Số ảnh</th><th>% ảnh</th><th>Độ chính xác</th><th>Số ảnh sai</th></tr></thead>
+            <tbody>{r.levels.map((l) => (
+              <tr key={l.level}><td>{LEVEL_NAME[l.level]}</td><td>{l.count}</td><td>{v(l.pct)}</td>
+                <td>{v(l.acc)}</td><td className={l.level === "high" && l.wrong ? "danger" : ""}>{l.wrong}</td></tr>
+            ))}</tbody>
+          </table>
+          <p className="muted small">
+            "Số ảnh sai" ở mức <b>Độ tin cậy cao</b> là số lần app nói chắc chắn mà vẫn sai — nếu lớn, nên nâng τ_high.
+          </p>
+
+          <h4>Độ chính xác theo loài (thấp nhất trước)</h4>
+          <table className="table">
+            <thead><tr><th>Loài</th><th>Số ảnh</th><th>Đúng</th><th>Top-1</th></tr></thead>
+            <tbody>{r.by_species.map((s) => (
+              <tr key={s.species_id}><td>{s.name}</td><td>{s.n}</td><td>{s.correct}</td>
+                <td className={s.acc < 80 ? "danger" : ""}>{v(s.acc)}</td></tr>
+            ))}</tbody>
+          </table>
+
+          <h4>Các cặp hay nhầm</h4>
+          {r.confusions.length === 0 ? <p className="muted">Không có ảnh nào bị nhầm.</p> : (
+            <table className="table">
+              <thead><tr><th>Loài thật</th><th>Model đoán</th><th>Số lần</th></tr></thead>
+              <tbody>{r.confusions.map((c, i) => (
+                <tr key={i}><td>{c.actual_name}</td><td>{c.predicted_name}</td><td>{c.count}</td></tr>
+              ))}</tbody>
+            </table>
+          )}
+          <button className="btn outline" onClick={downloadCsv}>⬇ Tải kết quả từng ảnh (CSV)</button>
+        </>
+      )}
+    </>
+  );
+}
+
 // ================= Model & dataset =================
 export function Models() {
   const [list, setList] = useState([]);
@@ -255,6 +371,8 @@ export function Models() {
         </button>
       </div>
       <p className="muted small">File zip gồm train/ val/ test/ theo từng loài, metadata.csv và labels.json (thứ tự class).</p>
+
+      <Evaluate />
 
       <h3>Phiên bản model</h3>
       <table className="table">

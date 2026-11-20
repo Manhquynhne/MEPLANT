@@ -1,10 +1,15 @@
 {
-  "version": "v1",
-  "backbone": "hf-hub:imageomics/bioclip-2",
-  "checkpoint_type": "linear_head",
-  "checkpoint": "classifier.pt",
+  "version": "bioclip2_svm_int8",
+  "backend": "onnx",
+  "model": "model_int8.onnx",
+  "metadata": "app_meta.json",
   "labels": "labels.json",
-  "normalize_features": true,
-  "temperature": 1.0,
-  "device": "auto"
+  "device": "cpu",
+  "confidence_threshold": 0.51,
+  "tau_high": 0.75,
+  "top_k": 3,
+  "input_name": "pixel_values",
+  "output_name": "probs",
+  "normalize_input": true,
+  "output_is_probabilities": true
 }

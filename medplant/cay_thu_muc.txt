@@ -1,0 +1,67 @@
+medplant/
+  chay_app.bat               chạy app (bấm đúp)
+  README.md                  hướng dẫn cài đặt, sử dụng
+  backend/
+    .env                     cấu hình (không chia sẻ file này)
+    .env.example             mẫu file cấu hình
+    medplant.db              database (tự tạo)
+    requirements.txt         thư viện Python cần cài
+    app/
+      config.py              cấu hình
+      database.py            kết nối database
+      image_utils.py         EXIF, chất lượng ảnh, chống trùng, crop, resize cạnh ngắn + cắt giữa
+      main.py                khởi động, tạo admin, nạp model, API model offline (/api/model/offline)
+      models.py              bảng dữ liệu (recognitions có cột saved)
+      schemas.py             dữ liệu trả về (thời gian UTC → giờ VN)
+      security.py            mật khẩu, token, phân quyền
+      services.py            di chuyển ảnh temporary/dataset/rejected
+      ml/
+        predictor.py         nạp model ONNX (hoặc open_clip), ba mức tin cậy
+        predictor.backup.py
+      routers/               auth, species (+ nhập Excel), images, recognition (lưu, xem lại, xóa, đóng góp),
+                             admin (duyệt, thống kê, đánh giá ảnh thật, xuất dataset)
+      image_utils.backup.py
+    model/                   model nhận diện đang dùng
+      app_meta.json          thứ tự lớp lúc train, mean/std, τ
+      config.json            cấu hình model (ngưỡng τ = 0,51, τ_high = 0,75)
+      labels.json            70 mã loài
+      model_int8.onnx        model BioCLIP 2 + SVM + Platt, nén INT8
+      web/                   model_int8.onnx + meta.json cho nhận diện offline (prepare_web_model)
+      classifier.pt, config.backup.json, labels_vi.json
+    scripts/
+      export_onnx.py         (cũ, không dùng với model hiện tại)
+      import_species.py      nhập loài bằng dòng lệnh
+      prepare_web_model.py   chuẩn bị model offline cho điện thoại
+    storage/                 dataset, exports, recognition, rejected, species, temporary — (tự tạo) ảnh nhận
+                             diện, đóng góp, dataset, xuất file
+  frontend/
+    index.html               trang gốc của app
+    package.json             thư viện JavaScript + lệnh build
+    vite.config.js           cấu hình Vite
+    dist/                    (tự tạo khi npm run build)
+    public/
+      manifest.webmanifest   khai báo PWA (cài như app)
+      sw.js                  service worker (chạy offline)
+      brand/
+        logo.png             logo trường
+        README.txt
+      ort/                   (tự tạo khi npm install)
+      apple-touch-icon.png, favicon.png, icon-192.png, icon-512.png, icon-maskable-512.png, icon.svg
+    scripts/
+      copy-ort.mjs           chép file WebAssembly của onnxruntime-web
+      make_icons.py          tạo icon app từ logo trường
+    src/
+      api.js                 gọi API, token
+      App.jsx                menu, phân quyền trang, thanh trạng thái offline/hàng đợi, lưu sẵn Mục lục
+      auth.jsx               trạng thái đăng nhập
+      brand.js               thông tin thương hiệu
+      main.jsx               điểm khởi động React
+      offline.js             hàng đợi offline + ảnh bị từ chối (không gửi khi chưa có token)
+      offlineModel.js        nhận diện trên điện thoại (resize đúng như lúc train, ba mức tin cậy)
+      styles.css             giao diện, màu thương hiệu
+      components/            Brand, CameraCapture, common, ImageCropper, ImagePicker, OfflineModelCard — thành
+                             phần dùng chung
+      pages/                 AuthPages, Catalog, Contribute, HistoryDetail, Mine, Recognize — các trang
+      pages/admin/           AdminOther, Review, SpeciesAdmin, SpeciesImagesBulk, SpeciesImport
+    package-lock.json
+  .gitignore, MK ứng dụng mail.txt, tree_folder.py

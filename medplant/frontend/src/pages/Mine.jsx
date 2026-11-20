@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, contributedImageUrl, fmtDate, partLabel, STATUS_LABEL } from "../api";
 import { Alert, PartSelect, SpeciesSelect, Spinner, useObjectUrl, useSpecies } from "../components/common";
 import { failedItems, itemBlob, onQueueChange, queueItems, removeFailed, removeQueued, retryFailed, syncQueue } from "../offline";
@@ -96,29 +97,86 @@ function Contributions() {
 
 function History() {
   const { species } = useSpecies();
+  const navigate = useNavigate();
   const [items, setItems] = useState(null);
+  const [selected, setSelected] = useState(() => new Set());
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const name = (id) => species.find((s) => s.id === id)?.scientific_name || id || "—";
-  useEffect(() => { api("/api/recognize/history").then(setItems).catch((e) => setErr(e.message)); }, []);
-  if (err) return <Alert>{err}</Alert>;
-  if (!items) return <Spinner text="Đang tải…" />;
-  if (!items.length) return <p className="muted">Chưa có lượt nhận diện nào.</p>;
+  const [msg, setMsg] = useState("");
+  const sp = (id) => species.find((s) => s.id === id);
+  const name = (id) => { const s = sp(id); return s ? (s.common_name || s.scientific_name) : (id || "—"); };
+
+  const load = useCallback(() => {
+    api("/api/recognize/history?limit=200").then((r) => { setItems(r || []); setSelected(new Set()); })
+      .catch((e) => setErr(e.message));
+  }, []);
+  useEffect(load, [load]);
+
+  const toggle = (id) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const allOn = items?.length > 0 && selected.size === items.length;
+  const toggleAll = () => setSelected(allOn ? new Set() : new Set(items.map((r) => r.id)));
+
+  const removeIds = async (ids) => {
+    if (!ids.length) return;
+    if (!confirm(ids.length === 1 ? "Xóa lượt nhận diện này?" : `Xóa ${ids.length} lượt nhận diện đã chọn?`)) return;
+    setBusy(true); setErr("");
+    try {
+      const r = ids.length === 1
+        ? await api(`/api/recognize/${ids[0]}`, { method: "DELETE" })
+        : await api("/api/recognize/history/delete", { method: "POST", body: { ids } });
+      setMsg(`Đã xóa ${r?.deleted ?? ids.length} lượt.`);
+      load();
+    } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  };
+
+  if (!items && !err) return <Spinner text="Đang tải…" />;
   return (
-    <table className="table">
-      <thead><tr><th>Thời gian</th><th>Kết quả</th><th>Độ tin cậy</th><th>Phản hồi</th></tr></thead>
-      <tbody>
-        {items.map((r) => (
-          <tr key={r.id}>
-            <td>{fmtDate(r.created_at)}</td>
-            <td>{r.is_unknown ? <span className="muted">Không xác định ({name(r.predicted_species)})</span> : <i>{name(r.predicted_species)}</i>}</td>
-            <td>{(r.confidence * 100).toFixed(1)}%</td>
-            <td>{r.user_feedback === "CORRECT" ? "✔ Đúng" : r.user_feedback === "WRONG" ? `✘ Sai → ${name(r.corrected_species)}` : "—"}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <>
+      <Alert onClose={() => setErr("")}>{err}</Alert>
+      <Alert type="info" onClose={() => setMsg("")}>{msg}</Alert>
+      {items && !items.length ? <p className="muted">Chưa có lượt nhận diện nào.</p> : items && (
+        <>
+          <div className="actions" style={{ alignItems: "center" }}>
+            <span className="muted small">Bấm vào một dòng để xem lại. Tích ô để chọn nhiều.</span>
+            <button className="btn small danger" disabled={!selected.size || busy} onClick={() => removeIds([...selected])}>
+              🗑 Xóa đã chọn ({selected.size})
+            </button>
+          </div>
+          <table className="table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" checked={allOn} onChange={toggleAll} aria-label="Chọn tất cả" /></th>
+                <th>Thời gian</th><th>Kết quả</th><th>Độ tin cậy</th><th>Phản hồi</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((r) => (
+                <tr key={r.id} onClick={() => navigate(`/me/history/${r.id}`)}
+                    style={{ cursor: "pointer", background: selected.has(r.id) ? "rgba(46,125,50,0.08)" : undefined }}>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} aria-label="Chọn" />
+                  </td>
+                  <td>{fmtDate(r.created_at)}</td>
+                  <td>{r.is_unknown
+                    ? <span className="muted">Không xác định ({name(r.predicted_species)})</span>
+                    : <>{name(r.predicted_species)}{sp(r.predicted_species)?.common_name && <div className="muted small"><i>{sp(r.predicted_species).scientific_name}</i></div>}</>}
+                  </td>
+                  <td>{(r.confidence * 100).toFixed(1)}%</td>
+                  <td>{r.user_feedback === "CORRECT" ? "✔ Đúng" : r.user_feedback === "WRONG" ? `✘ Sai → ${name(r.corrected_species)}` : "—"}</td>
+                  <td onClick={(e) => e.stopPropagation()} style={{ whiteSpace: "nowrap" }}>
+                    <Link to={`/me/history/${r.id}`}>Xem lại</Link>{" · "}
+                    <button className="btn small ghost danger" disabled={busy} onClick={() => removeIds([r.id])} title="Xóa lượt này">🗑</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </>
   );
 }
+
 
 function QueueItem({ item, name, onRemove, onRetry }) {
   const blob = useMemo(() => itemBlob(item), [item]);
@@ -185,7 +243,10 @@ function Queue() {
 }
 
 export default function Mine() {
-  const [tab, setTab] = useState("contrib");
+  // tab nằm trên URL (/me?tab=history) để bấm "Quay lại" từ trang xem lại vẫn về đúng tab
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") || "contrib";
+  const setTab = (t) => setParams({ tab: t }, { replace: true });
   return (
     <div className="page">
       <h1>Của tôi</h1>

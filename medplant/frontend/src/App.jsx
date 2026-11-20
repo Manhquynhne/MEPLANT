@@ -3,11 +3,12 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from "re
 import { AuthProvider, useAuth } from "./auth";
 import { BRAND } from "./brand";
 import { BrandLogo, SiteFooter } from "./components/Brand";
-import { loadSpecies, Spinner } from "./components/common";
+import { loadSpecies, loadSpeciesDetail, Spinner } from "./components/common";
 import { onQueueChange, queueCount, syncQueue } from "./offline";
 import { Forgot, Login, Register, ResetPassword } from "./pages/AuthPages";
 import { Catalog, SpeciesDetail } from "./pages/Catalog";
 import Contribute from "./pages/Contribute";
+import HistoryDetail from "./pages/HistoryDetail";
 import Mine from "./pages/Mine";
 import Recognize from "./pages/Recognize";
 import Review from "./pages/admin/Review";
@@ -22,7 +23,20 @@ function RequireAuth({ children, admin = false }) {
   if (admin && !isAdmin) return <div className="page"><h2>Chỉ Admin được truy cập trang này.</h2></div>;
   return children;
 }
-
+// Trang Đóng góp: khi OFFLINE thì khách (chưa đăng nhập) vẫn vào được để chụp & xếp ảnh vào hàng đợi
+function RequireAuthOrOffline({ children }) {
+  const { user, ready } = useAuth();
+  const loc = useLocation();
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const up = () => setOnline(true), down = () => setOnline(false);
+    window.addEventListener("online", up); window.addEventListener("offline", down);
+    return () => { window.removeEventListener("online", up); window.removeEventListener("offline", down); };
+  }, []);
+  if (!ready) return <div className="page"><Spinner text="Đang tải…" /></div>;
+  if (user || !online) return children;
+  return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
+}
 function AdminHome() {
   const [tab, setTab] = useState("review");
   const TABS = [["review", "Duyệt ảnh"], ["species", "Loài"], ["users", "Người dùng"], ["stats", "Thống kê"],
@@ -43,6 +57,28 @@ function AdminHome() {
   );
 }
 
+// Lưu sẵn chi tiết mọi loài vào máy khi có mạng (tối đa 1 lần/ngày) -> offline vẫn xem được Mục lục
+const PRECACHE_KEY = "medplant-species-precached-at";
+let precaching = false;
+async function precacheSpeciesDetails() {
+  if (precaching || !navigator.onLine) return;
+  try {
+    const last = Number(localStorage.getItem(PRECACHE_KEY) || 0);
+    if (Date.now() - last < 24 * 3600 * 1000) return;
+  } catch { /* localStorage bị chặn -> vẫn lưu */ }
+  precaching = true;
+  try {
+    const { data } = await loadSpecies();
+    for (const s of data || []) {
+      if (!navigator.onLine) return;            // mất mạng giữa chừng -> lần sau làm tiếp
+      await loadSpeciesDetail(s.id).catch(() => {});
+    }
+    try { localStorage.setItem(PRECACHE_KEY, String(Date.now())); } catch { /* bỏ qua */ }
+  } catch { /* không bắt buộc */ } finally {
+    precaching = false;
+  }
+}
+
 function StatusBar() {
   const { user } = useAuth();
   const [online, setOnline] = useState(navigator.onLine);
@@ -59,7 +95,8 @@ function StatusBar() {
     };
     // có mạng -> tải sẵn danh sách loài vào máy để lúc offline vẫn chọn được loài
     loadSpecies().catch(() => {});
-    const up = () => { setOnline(true); sync(); loadSpecies().catch(() => {}); };
+    precacheSpeciesDetails();
+    const up = () => { setOnline(true); if (user) sync(); loadSpecies().catch(() => {}); precacheSpeciesDetails(); };
     const down = () => setOnline(false);
     window.addEventListener("online", up);
     window.addEventListener("offline", down);
@@ -71,8 +108,14 @@ function StatusBar() {
 
   return (
     <>
-      {!online && <div className="offline-bar">Đang offline — Mục lục vẫn xem được, ảnh đóng góp sẽ được lưu chờ gửi.</div>}
-      {queued > 0 && online && <div className="queue-bar">{queued} ảnh đang chờ gửi…</div>}
+      {!online && <div className="offline-bar">Đang offline — Mục lục vẫn xem được, ảnh đóng góp sẽ được lưu chờ gửi (chưa đăng nhập vẫn chụp được, đăng nhập khi có mạng để gửi). Chỉ nhận diện được khi đã tải model offline</div>}
+      {queued > 0 && online && user && <div className="queue-bar">{queued} ảnh đang chờ gửi…</div>}
+      {queued > 0 && online && !user && (
+        <div className="queue-bar">
+          Có {queued} ảnh chụp lúc offline đang chờ gửi —{" "}
+          <NavLink to="/login" state={{ from: "/contribute" }}><b>đăng nhập để gửi</b></NavLink>
+        </div>
+      )}
       {toast && <div className="toast">{toast}</div>}
     </>
   );
@@ -131,8 +174,9 @@ export default function App() {
             <Route path="/" element={<Recognize />} />
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/catalog/:id" element={<SpeciesDetail />} />
-            <Route path="/contribute" element={<RequireAuth><Contribute /></RequireAuth>} />
+            <Route path="/contribute" element={<RequireAuthOrOffline><Contribute /></RequireAuthOrOffline>} />
             <Route path="/me" element={<RequireAuth><Mine /></RequireAuth>} />
+            <Route path="/me/history/:id" element={<RequireAuth><HistoryDetail /></RequireAuth>} />
             <Route path="/admin" element={<RequireAuth admin><AdminHome /></RequireAuth>} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
