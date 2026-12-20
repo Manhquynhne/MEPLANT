@@ -1,0 +1,33 @@
+{
+  "tau_theo_muc_tieu": {
+    "90%": 0.0,
+    "95%": 0.0,
+    "99%": 0.55
+  },
+  "tau_chon_lai": 0.55,
+  "tau_high_chon_lai": 0.74,
+  "tau_app": 0.51,
+  "tau_high_app": 0.75,
+  "tong_ket": {
+    "app": {
+      "tau": 0.51,
+      "kiem_tra_ty_le_bao_phu_%": 99.01,
+      "kiem_tra_do_chinh_xac_chon_loc_%": 98.94,
+      "kiem_tra_ty_le_loi_khong_tu_choi_%": 1.59,
+      "kiem_tra_ty_le_loi_tren_anh_chap_nhan_%": 1.06,
+      "kiem_dinh_ty_le_bao_phu_%": 98.85,
+      "kiem_dinh_do_chinh_xac_chon_loc_%": 98.87
+    },
+    "chon_lai": {
+      "tau": 0.55,
+      "kiem_tra_ty_le_bao_phu_%": 98.52,
+      "kiem_tra_do_chinh_xac_chon_loc_%": 99.1,
+      "kiem_tra_ty_le_loi_khong_tu_choi_%": 1.59,
+      "kiem_tra_ty_le_loi_tren_anh_chap_nhan_%": 0.9,
+      "kiem_dinh_ty_le_bao_phu_%": 98.38,
+      "kiem_dinh_do_chinh_xac_chon_loc_%": 99.02
+    }
+  },
+  "trung_vi_do_tin_cay_khi_dung": 0.984,
+  "trung_vi_do_tin_cay_khi_sai": 0.562
+}

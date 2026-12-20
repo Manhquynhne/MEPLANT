@@ -1,0 +1,13 @@
+﻿tap,tau,tau_high,muc,dieu_kien,so_anh,ty_le_anh_%,do_chinh_xac_%,so_anh_sai,nguon_nguong
+kiểm định,0.51,0.75,Không xác định,p < 0.51,203,1.15,40.89,120,ngưỡng ứng dụng
+kiểm định,0.51,0.75,Chưa chắc chắn,0.51 ≤ p < 0.75,556,3.14,78.24,121,ngưỡng ứng dụng
+kiểm định,0.51,0.75,Độ tin cậy cao,p ≥ 0.75,16921,95.71,99.54,77,ngưỡng ứng dụng
+kiểm tra,0.51,0.75,Không xác định,p < 0.51,175,0.99,45.14,96,ngưỡng ứng dụng
+kiểm tra,0.51,0.75,Chưa chắc chắn,0.51 ≤ p < 0.75,535,3.03,78.32,116,ngưỡng ứng dụng
+kiểm tra,0.51,0.75,Độ tin cậy cao,p ≥ 0.75,16975,95.99,99.59,70,ngưỡng ứng dụng
+kiểm định,0.55,0.74,Không xác định,p < 0.55,286,1.62,48.25,148,ngưỡng chọn lại
+kiểm định,0.55,0.74,Chưa chắc chắn,0.55 ≤ p < 0.74,443,2.51,79.68,90,ngưỡng chọn lại
+kiểm định,0.55,0.74,Độ tin cậy cao,p ≥ 0.74,16951,95.88,99.53,80,ngưỡng chọn lại
+kiểm tra,0.55,0.74,Không xác định,p < 0.55,261,1.48,52.11,125,ngưỡng chọn lại
+kiểm tra,0.55,0.74,Chưa chắc chắn,0.55 ≤ p < 0.74,418,2.36,79.67,85,ngưỡng chọn lại
+kiểm tra,0.55,0.74,Độ tin cậy cao,p ≥ 0.74,17006,96.16,99.58,72,ngưỡng chọn lại

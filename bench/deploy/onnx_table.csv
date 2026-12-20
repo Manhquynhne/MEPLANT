@@ -1,0 +1,11 @@
+﻿,FP32,INT8
+kich_thuoc_MB,1160.1,293.8
+thoi_gian_CPU_chi_mo_hinh_ms,944.3,525.5
+thoi_gian_CPU_dau_cuoi_ms,956.1,537.3
+macro_f1_%,97.93,97.72
+top1_%,98.25,98.05
+trung_top1_voi_FP32_PyTorch_%,100.0,98.81
+chenh_xac_suat_lon_nhat_voi_sklearn,0.05395444849885833,0.618323438157128
+so_anh_doi_quyet_dinh_tai_tau_0.51,1.0,48.0
+tong_anh,3537.0,3537.0
+so_anh_doi_muc_tin_cay_so_voi_FP32,,127.0

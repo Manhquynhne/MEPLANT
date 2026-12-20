@@ -1,0 +1,327 @@
+{
+  "split_family": "split_A85_s*",
+  "phep_chia_don": {
+    "split": "split_A_s42",
+    "n_train": 16501,
+    "n_val": 3536,
+    "n_test": 3537,
+    "C": 10.0,
+    "macro_f1_val": 97.76,
+    "accuracy": 98.59,
+    "macro_f1": 98.39,
+    "n_errors": 50
+  },
+  "tung_seed_bang_6_1": [
+    {
+      "split": "split_A85_s42",
+      "n_train": 16501,
+      "n_val": 3536,
+      "n_test": 3537,
+      "C": 1.0,
+      "macro_f1_val": NaN,
+      "accuracy": 98.25,
+      "macro_f1": 97.93,
+      "n_errors": 62
+    },
+    {
+      "split": "split_A85_s7",
+      "n_train": 16501,
+      "n_val": 3536,
+      "n_test": 3537,
+      "C": 1.0,
+      "macro_f1_val": NaN,
+      "accuracy": 98.67,
+      "macro_f1": 98.5,
+      "n_errors": 47
+    },
+    {
+      "split": "split_A85_s123",
+      "n_train": 16501,
+      "n_val": 3536,
+      "n_test": 3537,
+      "C": 1.0,
+      "macro_f1_val": NaN,
+      "accuracy": 98.39,
+      "macro_f1": 98.16,
+      "n_errors": 57
+    },
+    {
+      "split": "split_A85_s2024",
+      "n_train": 16501,
+      "n_val": 3536,
+      "n_test": 3537,
+      "C": 1.0,
+      "macro_f1_val": NaN,
+      "accuracy": 98.76,
+      "macro_f1": 98.61,
+      "n_errors": 44
+    },
+    {
+      "split": "split_A85_s31",
+      "n_train": 16501,
+      "n_val": 3536,
+      "n_test": 3537,
+      "C": 10.0,
+      "macro_f1_val": NaN,
+      "accuracy": 98.36,
+      "macro_f1": 98.19,
+      "n_errors": 58
+    }
+  ],
+  "cap_nham_phep_chia_don": [
+    {
+      "that": "sả",
+      "doan": "cỏ tranh",
+      "so_anh": 2
+    },
+    {
+      "that": "bách hoa xà thiệt thảo",
+      "doan": "gai",
+      "so_anh": 1
+    },
+    {
+      "that": "bách hoa xà thiệt thảo",
+      "doan": "phèn đen",
+      "so_anh": 1
+    },
+    {
+      "that": "cam thảo đất",
+      "doan": "thiên môn đông",
+      "so_anh": 1
+    },
+    {
+      "that": "cỏ nhọ nồi",
+      "doan": "khổ sâm cho lá",
+      "so_anh": 1
+    }
+  ],
+  "bootstrap": [
+    {
+      "so_sanh": "Linear SVM − LR",
+      "hieu_diem": 0.24,
+      "ktc95_duoi": 0.09,
+      "ktc95_tren": 0.4,
+      "chua_0": false,
+      "ty_le_boot_le_0": 0.001
+    },
+    {
+      "so_sanh": "Linear SVM − ELM",
+      "hieu_diem": 0.83,
+      "ktc95_duoi": 0.6,
+      "ktc95_tren": 1.07,
+      "chua_0": false,
+      "ty_le_boot_le_0": 0.0
+    }
+  ],
+  "svm_platt": {
+    "macro_f1": "98.18 ± 0.22",
+    "top1": "98.41 ± 0.15",
+    "top3": "99.49 ± 0.12",
+    "trung_top1_voi_svm": "99.55 ± 0.13"
+  },
+  "nguong": {
+    "tau_theo_muc_tieu": {
+      "90%": 0.0,
+      "95%": 0.0,
+      "99%": 0.55
+    },
+    "tau_chon_lai": 0.55,
+    "tau_high_chon_lai": 0.74,
+    "tau_app": 0.51,
+    "tau_high_app": 0.75,
+    "tong_ket": {
+      "app": {
+        "tau": 0.51,
+        "kiem_tra_ty_le_bao_phu_%": 99.01,
+        "kiem_tra_do_chinh_xac_chon_loc_%": 98.94,
+        "kiem_tra_ty_le_loi_khong_tu_choi_%": 1.59,
+        "kiem_tra_ty_le_loi_tren_anh_chap_nhan_%": 1.06,
+        "kiem_dinh_ty_le_bao_phu_%": 98.85,
+        "kiem_dinh_do_chinh_xac_chon_loc_%": 98.87
+      },
+      "chon_lai": {
+        "tau": 0.55,
+        "kiem_tra_ty_le_bao_phu_%": 98.52,
+        "kiem_tra_do_chinh_xac_chon_loc_%": 99.1,
+        "kiem_tra_ty_le_loi_khong_tu_choi_%": 1.59,
+        "kiem_tra_ty_le_loi_tren_anh_chap_nhan_%": 0.9,
+        "kiem_dinh_ty_le_bao_phu_%": 98.38,
+        "kiem_dinh_do_chinh_xac_chon_loc_%": 99.02
+      }
+    },
+    "trung_vi_do_tin_cay_khi_dung": 0.984,
+    "trung_vi_do_tin_cay_khi_sai": 0.562
+  },
+  "bang_4_2": [
+    {
+      "tap": "kiểm định",
+      "tau": 0.51,
+      "tau_high": 0.75,
+      "muc": "Không xác định",
+      "dieu_kien": "p < 0.51",
+      "so_anh": 203,
+      "ty_le_anh_%": 1.15,
+      "do_chinh_xac_%": 40.89,
+      "so_anh_sai": 120,
+      "nguon_nguong": "ngưỡng ứng dụng"
+    },
+    {
+      "tap": "kiểm định",
+      "tau": 0.51,
+      "tau_high": 0.75,
+      "muc": "Chưa chắc chắn",
+      "dieu_kien": "0.51 ≤ p < 0.75",
+      "so_anh": 556,
+      "ty_le_anh_%": 3.14,
+      "do_chinh_xac_%": 78.24,
+      "so_anh_sai": 121,
+      "nguon_nguong": "ngưỡng ứng dụng"
+    },
+    {
+      "tap": "kiểm định",
+      "tau": 0.51,
+      "tau_high": 0.75,
+      "muc": "Độ tin cậy cao",
+      "dieu_kien": "p ≥ 0.75",
+      "so_anh": 16921,
+      "ty_le_anh_%": 95.71,
+      "do_chinh_xac_%": 99.54,
+      "so_anh_sai": 77,
+      "nguon_nguong": "ngưỡng ứng dụng"
+    },
+    {
+      "tap": "kiểm tra",
+      "tau": 0.51,
+      "tau_high": 0.75,
+      "muc": "Không xác định",
+      "dieu_kien": "p < 0.51",
+      "so_anh": 175,
+      "ty_le_anh_%": 0.99,
+      "do_chinh_xac_%": 45.14,
+      "so_anh_sai": 96,
+      "nguon_nguong": "ngưỡng ứng dụng"
+    },
+    {
+      "tap": "kiểm tra",
+      "tau": 0.51,
+      "tau_high": 0.75,
+      "muc": "Chưa chắc chắn",
+      "dieu_kien": "0.51 ≤ p < 0.75",
+      "so_anh": 535,
+      "ty_le_anh_%": 3.03,
+      "do_chinh_xac_%": 78.32,
+      "so_anh_sai": 116,
+      "nguon_nguong": "ngưỡng ứng dụng"
+    },
+    {
+      "tap": "kiểm tra",
+      "tau": 0.51,
+      "tau_high": 0.75,
+      "muc": "Độ tin cậy cao",
+      "dieu_kien": "p ≥ 0.75",
+      "so_anh": 16975,
+      "ty_le_anh_%": 95.99,
+      "do_chinh_xac_%": 99.59,
+      "so_anh_sai": 70,
+      "nguon_nguong": "ngưỡng ứng dụng"
+    },
+    {
+      "tap": "kiểm định",
+      "tau": 0.55,
+      "tau_high": 0.74,
+      "muc": "Không xác định",
+      "dieu_kien": "p < 0.55",
+      "so_anh": 286,
+      "ty_le_anh_%": 1.62,
+      "do_chinh_xac_%": 48.25,
+      "so_anh_sai": 148,
+      "nguon_nguong": "ngưỡng chọn lại"
+    },
+    {
+      "tap": "kiểm định",
+      "tau": 0.55,
+      "tau_high": 0.74,
+      "muc": "Chưa chắc chắn",
+      "dieu_kien": "0.55 ≤ p < 0.74",
+      "so_anh": 443,
+      "ty_le_anh_%": 2.51,
+      "do_chinh_xac_%": 79.68,
+      "so_anh_sai": 90,
+      "nguon_nguong": "ngưỡng chọn lại"
+    },
+    {
+      "tap": "kiểm định",
+      "tau": 0.55,
+      "tau_high": 0.74,
+      "muc": "Độ tin cậy cao",
+      "dieu_kien": "p ≥ 0.74",
+      "so_anh": 16951,
+      "ty_le_anh_%": 95.88,
+      "do_chinh_xac_%": 99.53,
+      "so_anh_sai": 80,
+      "nguon_nguong": "ngưỡng chọn lại"
+    },
+    {
+      "tap": "kiểm tra",
+      "tau": 0.55,
+      "tau_high": 0.74,
+      "muc": "Không xác định",
+      "dieu_kien": "p < 0.55",
+      "so_anh": 261,
+      "ty_le_anh_%": 1.48,
+      "do_chinh_xac_%": 52.11,
+      "so_anh_sai": 125,
+      "nguon_nguong": "ngưỡng chọn lại"
+    },
+    {
+      "tap": "kiểm tra",
+      "tau": 0.55,
+      "tau_high": 0.74,
+      "muc": "Chưa chắc chắn",
+      "dieu_kien": "0.55 ≤ p < 0.74",
+      "so_anh": 418,
+      "ty_le_anh_%": 2.36,
+      "do_chinh_xac_%": 79.67,
+      "so_anh_sai": 85,
+      "nguon_nguong": "ngưỡng chọn lại"
+    },
+    {
+      "tap": "kiểm tra",
+      "tau": 0.55,
+      "tau_high": 0.74,
+      "muc": "Độ tin cậy cao",
+      "dieu_kien": "p ≥ 0.74",
+      "so_anh": 17006,
+      "ty_le_anh_%": 96.16,
+      "do_chinh_xac_%": 99.58,
+      "so_anh_sai": 72,
+      "nguon_nguong": "ngưỡng chọn lại"
+    }
+  ],
+  "bang_4_1": {
+    "FP32": {
+      "kich_thuoc_MB": 1160.1,
+      "thoi_gian_CPU_chi_mo_hinh_ms": 944.3,
+      "thoi_gian_CPU_dau_cuoi_ms": 956.1,
+      "macro_f1_%": 97.93,
+      "top1_%": 98.25,
+      "trung_top1_voi_FP32_PyTorch_%": 100.0,
+      "chenh_xac_suat_lon_nhat_voi_sklearn": 0.05395444849885833,
+      "so_anh_doi_quyet_dinh_tai_tau_0.51": 1.0,
+      "tong_anh": 3537.0,
+      "so_anh_doi_muc_tin_cay_so_voi_FP32": NaN
+    },
+    "INT8": {
+      "kich_thuoc_MB": 293.8,
+      "thoi_gian_CPU_chi_mo_hinh_ms": 525.5,
+      "thoi_gian_CPU_dau_cuoi_ms": 537.3,
+      "macro_f1_%": 97.72,
+      "top1_%": 98.05,
+      "trung_top1_voi_FP32_PyTorch_%": 98.81,
+      "chenh_xac_suat_lon_nhat_voi_sklearn": 0.618323438157128,
+      "so_anh_doi_quyet_dinh_tai_tau_0.51": 48.0,
+      "tong_anh": 3537.0,
+      "so_anh_doi_muc_tin_cay_so_voi_FP32": 127.0
+    }
+  }
+}
