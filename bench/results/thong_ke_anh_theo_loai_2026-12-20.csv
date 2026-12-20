@@ -1,0 +1,72 @@
+﻿STT,Mã loài,Tên tiếng Việt,Tên khoa học,Họ,Trạng thái loài,Chờ duyệt - Camera,Chờ duyệt - Tải lên,Chờ duyệt - Từ nhận diện,Chờ duyệt - Từ phản hồi,Tổng chờ duyệt,Đã duyệt - Camera,Đã duyệt - Tải lên,Đã duyệt - Từ nhận diện,Đã duyệt - Từ phản hồi,Tổng đã duyệt,Bị từ chối - Camera,Bị từ chối - Tải lên,Bị từ chối - Từ nhận diện,Bị từ chối - Từ phản hồi,Tổng bị từ chối,Tổng ảnh
+1,bac_ha,Bạc hà,Mentha arvensis L.,Lamiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2,bach_bo,Bách bộ,Stemona tuberosa Lour.,Stemonaceae,Đang hiện,0,0,0,0,0,28,0,0,0,28,0,0,0,0,0,28
+3,bach_dong_nu,Bạch đồng nữ,Clerodendrum petasites (Lour.) Moore,Verbenaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+4,bach_hoa_xa_thiet_thao,Bạch hoa xà thiệt thảo,Hedyotis diffusa Willd.,Rubiaceae,Đang hiện,0,0,0,0,0,41,0,0,0,41,48,0,0,0,48,89
+5,ban_ha_nam,Bán hạ nam,Typhonium trilobatum (L.) Schott,Araceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+6,bo_chinh_sam,Bố chính sâm,Abelmoschus sagittifolius (Kurz) Merr.,Malvaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,2,2,0,1,5,5
+7,bo_cong_anh,Bồ công anh,Lactuca indica L.,Asteraceae,Đang hiện,0,0,0,0,0,42,0,0,0,42,0,0,0,0,0,42
+8,ca_gai_leo,Cà gai leo,Solanum procumbens Lour.,Solanaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+9,cam_thao_dat,Cam thảo đất,Scoparia dulcis L.,Scrophulariaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+10,co_man_trau,Cỏ mần trầu,Eleusine indica (L.) Gaertn.,Poaceae,Đang hiện,0,0,0,0,0,21,0,0,0,21,0,0,0,0,0,21
+11,co_nho_noi,Cỏ nhọ nồi,Eclipta prostrata L.,Asteraceae,Đang hiện,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,2
+12,co_sua_la_nho,Cỏ sữa lá nhỏ,Euphorbia thymifolia L.,Euphorbiaceae,Đang hiện,0,0,0,0,0,40,0,0,0,40,0,0,0,0,0,40
+13,co_tranh,Cỏ tranh,Imperata cylindrica (L.) Beauv.,Poaceae,Đang hiện,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1
+14,co_xuoc,Cỏ xước,Achyranthes aspera L.,Amaranthaceae,Đang hiện,0,0,0,0,0,45,0,0,0,45,0,0,0,0,0,45
+15,coi_xay,Cối xay,Abutilon indicum (L.) Sweet,Malvaceae,Đang hiện,0,0,0,0,0,10,0,0,0,10,0,0,0,0,0,10
+16,cot_khi,Cốt khí,Polygonum cuspidatum Sieb. & Zucc.,Polygonaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+17,cuc_hoa,Cúc hoa,Chrysanthemum indicum L.,Asteraceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+18,cuc_tan,Cúc tần,Pluchea indica (L.) Less.,Asteraceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+19,danh_danh,Dành dành,Gardenia jasminoides Ellis.,Rubiaceae,Đang hiện,0,0,0,0,0,73,0,0,0,73,0,0,0,0,0,73
+20,dau_tam,Dâu tằm,Morus alba L.,Moraceae,Đang hiện,0,0,0,0,0,44,0,0,0,44,0,0,0,0,0,44
+21,diep_ha_chau,Diệp hạ châu,Phyllanthus urinaria L.,Euphorbiaceae,Đang hiện,0,0,0,0,0,48,4,0,0,52,0,0,0,0,0,52
+22,dua_can,Dừa cạn,Catharanthus roseus (L.) G. Don,Apocynaceae,Đang hiện,0,0,0,0,0,6,0,0,0,6,1,0,0,0,1,7
+23,dia_hoang,Địa hoàng,Rehmannia glutinosa (Gaertn.) Libosch,Scrophulariaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+24,dia_lien,Địa liền,Kaempferia galanga L.,Zingiberaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+25,dinh_lang,Đinh lăng,Polyscias fruticosa (L.) Harms,Araliaceae,Đang hiện,0,0,0,0,0,46,0,0,0,46,0,0,0,0,0,46
+26,don_la_do,Đơn lá đỏ,Excoecaria cochinchinensis Lour.,Euphorbiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+27,gai,Gai,Boehmeria nivea (L.) Gaudich.,Urticaceae,Đang hiện,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1
+28,gung,Gừng,Zingiber officinale Roscoe,Zingiberaceae,Đang hiện,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,3
+29,ha_kho_thao_nam,Hạ khô thảo,Prunella vulgaris L.,Lamiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+30,hoac_huong,Hoắc hương,Pogostemon cablin (Blanco) Benth.,Lamiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+31,hung_chanh,Húng chanh,Plectranthus amboinicus (Lour.) Spreng.,Lamiaceae,Đang hiện,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1
+32,huyet_du,Huyết dụ,Cordyline terminalis (L.) Kunth,Asparagaceae,Đang hiện,0,0,0,0,0,4,0,0,0,4,0,0,0,0,0,4
+33,huong_nhu_tia,Hương nhu tía,Ocimum tenuiflorum L.,Lamiaceae,Đang hiện,0,0,0,0,0,5,0,0,0,5,0,0,0,0,0,5
+34,hy_thiem,Hy thiêm,Siegesbeckia orientalis L.,Asteraceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+35,ich_mau,Ích mẫu,Leonurus japonicus Houtt.,Lamiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+36,ke_dau_ngua,Ké đầu ngựa,Xanthium strumarium L.,Asteraceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+37,kho_sam_cho_la,Khổ sâm cho lá,Croton tonkinensis Gagnep.,Euphorbiaceae,Đang hiện,0,0,0,0,0,30,0,0,0,30,0,0,0,0,0,30
+38,kim_ngan,Kim ngân,Lonicera japonica Thunb.,Caprifoliaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+39,kim_tien_thao,Kim tiền thảo,Desmodium styracifolium (Osbeck) Merr.,Fabaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+40,kinh_gioi,Kinh giới,Elsholtzia cristata Willd.,Lamiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+41,la_lot,Lá lốt,Piper lolot C. DC.,Piperaceae,Đang hiện,0,0,0,0,0,13,0,0,0,13,0,0,0,0,0,13
+42,ma_de,Mã đề,Plantago major L.,Plantaginaceae,Đang hiện,0,0,0,0,0,15,0,0,0,15,0,0,0,0,0,15
+43,mach_mon,Mạch môn,Ophiopogon japonicus (L. f.) Ker Gawl.,Asparagaceae,Đang hiện,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1
+44,man_tuoi,Mần tưới,Eupatorium fortunei Turcz.,Asteraceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+45,mo_qua,Mỏ quạ,Maclura cochinchinensis (Lour.) Corner,Moraceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+46,mo_tam_the,Mơ tam thể,Paederia lanuginosa Wall.,Rubiaceae,Đang hiện,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,3
+47,nang,Náng,Crinum asiaticum L.,Amaryllidaceae,Đang hiện,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1
+48,ngai_cuu,Ngải cứu,Artemisia vulgaris L.,Asteraceae,Đang hiện,0,0,0,0,0,30,1,0,0,31,0,2,0,0,2,33
+49,nghe,Nghệ,Curcuma longa L.,Zingiberaceae,Đang hiện,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,3
+50,ngu_gia_bi_chan_chim,Ngũ gia bì chân chim,Schefflera heptaphylla (L.) Frodin,Araliaceae,Đang hiện,0,0,0,0,0,5,0,0,0,5,0,0,0,0,0,5
+51,nhan_tran,Nhân trần,Adenosma caeruleum R. Br.,Plantaginaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+52,nhot,Nhót,Elaeagnus latifolia L.,Elaeagnaceae,Đang hiện,0,0,0,0,0,23,0,0,0,23,0,0,0,0,0,23
+53,oi,Ổi,Psidium guajava L.,Myrtaceae,Đang hiện,0,0,0,0,0,3,0,0,0,3,0,0,0,1,1,4
+54,phen_den,Phèn đen,Phyllanthus reticulatus Poir.,Euphorbiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+55,quyt,Quýt,Citrus reticulata Blanco,Rutaceae,Đang hiện,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,2
+56,rau_ma,Rau má,Centella asiatica (L.) Urb.,Apiaceae,Đang hiện,0,0,0,0,0,28,0,0,0,28,0,0,0,0,0,28
+57,rau_sam,Rau sam,Portulaca oleracea L.,Portulacaceae,Đang hiện,0,0,0,0,0,20,0,0,0,20,0,0,0,0,0,20
+58,rau_meo,Râu mèo,Orthosiphon spiralis (Lour.) Merr.,Lamiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+59,sa,Sả,Cymbopogon spp.,Poaceae,Đang hiện,0,0,0,0,0,32,0,0,0,32,1,0,0,0,1,33
+60,sai_dat,Sài đất,Wedelia chinensis (Osbeck) Merr.,Asteraceae,Đang hiện,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,2
+61,san_day,Sắn dây,Pueraria thomsonii Benth.,Fabaceae,Đang hiện,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,3
+62,sim,Sim,Rhodomyrtus tomentosa (Aiton) Hassk.,Myrtaceae,Đang hiện,0,0,0,0,0,9,0,0,0,9,0,0,0,0,0,9
+63,thien_mon_dong,Thiên môn đông,Asparagus cochinchinensis (Lour.) Merr.,Asparagaceae,Đang hiện,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1
+64,tia_to,Tía tô,Perilla frutescens (L.) Britton,Lamiaceae,Đang hiện,0,0,0,0,0,8,0,0,0,8,0,0,0,0,0,8
+65,trac_bach_diep,Trắc bách diệp,Platycladus orientalis (L.) Franco,Cupressaceae,Đang hiện,0,0,0,0,0,41,0,0,0,41,0,0,0,0,0,41
+66,trinh_nu_hoang_cung,Trinh nữ hoàng cung,Crinum latifolium L.,Amaryllidaceae,Đang hiện,0,0,0,0,0,8,0,0,0,8,0,0,0,0,0,8
+67,xa_can,Xạ can,Belamcanda chinensis (L.) DC.,Iridaceae,Đang hiện,0,0,0,0,0,6,0,0,0,6,0,0,0,0,0,6
+68,xich_dong_nam,Xích đồng nam,Clerodendrum japonicum (Thunb.) Sweet,Lamiaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+69,xuyen_tam_lien,Xuyên tâm liên,Andrographis paniculata (Burm. f.) Nees,Acanthaceae,Đang hiện,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+70,y_di,Ý dĩ,Coix lacryma-jobi L.,Poaceae,Đang hiện,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,3
+,,TỔNG CỘNG,,,,0,0,0,0,0,751,5,0,0,756,52,4,0,2,58,814
